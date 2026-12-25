@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Active Trip | SafeHer</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/trip.css">
+    <link rel="stylesheet" href="../../css/theme.css">
+</head>
+
+<body data-page="trip" data-root="../../"
+      data-title="Active Trip" data-subtitle="Track your journey and check in safely.">
+
+<div class="dashboard-wrapper">
+
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main-content">
+        <header class="topbar" id="topbar"></header>
+
+        <section class="content-area">
+
+            <div class="page-intro">
+                <div>
+                    <span class="section-eyebrow">TRIP TRACKER</span>
+                    <h1>Active Trip</h1>
+                    <p>
+                        Start a trip, set how long it should take, and we will ask you to confirm
+                        you are safe if time runs out.
+                    </p>
+                </div>
+            </div>
+
+            <!-- NO TRIP: start form -->
+            <div id="startView" class="trip-layout">
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <div><h5>Start a new trip</h5><p>Takes less than a minute.</p></div>
+                    </div>
+
+                    <form id="startForm" novalidate>
+                        <div class="form-field">
+                            <label for="tripDest">Where are you going?</label>
+                            <input type="text" id="tripDest" class="form-control" maxlength="80"
+                                   placeholder="Example: Home, College, Railway Station">
+                            <div class="form-note text-danger" id="destError" hidden>Please enter your destination.</div>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="tripMinutes">How long should it take?</label>
+                            <select id="tripMinutes" class="form-select">
+                                <option value="10">10 minutes</option>
+                                <option value="15">15 minutes</option>
+                                <option value="20">20 minutes</option>
+                                <option value="30" selected>30 minutes</option>
+                                <option value="45">45 minutes</option>
+                                <option value="60">1 hour</option>
+                                <option value="90">1.5 hours</option>
+                                <option value="120">2 hours</option>
+                            </select>
+                            <p class="form-note"><i class="bi bi-clock"></i> If you have not arrived by then, you will get a safety check-in.</p>
+                        </div>
+
+                        <div class="form-field">
+                            <label>Who should be alerted if something goes wrong?</label>
+                            <div class="pill-group" id="notifyList"></div>
+                            <p class="form-note" id="notifyNote"></p>
+                        </div>
+
+                        <button type="submit" class="primary-btn w-100"><i class="bi bi-play-fill"></i> Start Trip</button>
+                    </form>
+                </div>
+
+                <div>
+                    <div class="panel">
+                        <div class="panel-heading"><div><h5>How it works</h5></div></div>
+                        <ol class="ps-3 mb-0" style="font-size:12px;line-height:2;color:#56536b">
+                            <li>Start a trip and allow location access.</li>
+                            <li>Share your live location link with a trusted contact.</li>
+                            <li>Tap <strong>I've arrived</strong> when you reach safely.</li>
+                            <li>If time runs out, a 60 second check-in starts. No answer records an SOS alert.</li>
+                        </ol>
+                    </div>
+                    <div class="safety-tip">
+                        <div class="tip-icon"><i class="bi bi-lightbulb"></i></div>
+                        <div><h6>Keep this page open</h6>
+                        <p>Browsers may pause tracking when the screen is off. Keep the page open during your trip.</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ACTIVE TRIP -->
+            <div id="activeView" class="trip-layout" hidden>
+
+                <div class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h5><span class="live-dot"></span>Live location</h5>
+                            <p id="gpsStatus">Waiting for GPS...</p>
+                        </div>
+                    </div>
+                    <div id="tripMap" class="map-box trip-map"></div>
+                </div>
+
+                <div>
+                    <div class="panel timer-card" id="timerCard">
+                        <span class="section-eyebrow">TRIP TO</span>
+                        <h4 id="destName" style="font-family:'Nunito',sans-serif;font-weight:800;margin:6px 0 14px"></h4>
+
+                        <div class="timer-big" id="timerBig">00:00</div>
+                        <div class="timer-label" id="timerLabel">Time remaining</div>
+
+                        <div class="progress-track"><div class="progress-bar-fill" id="progressFill"></div></div>
+
+                        <div class="trip-stats">
+                            <div><strong id="statElapsed">00:00</strong><span>Elapsed</span></div>
+                            <div><strong id="statDistance">0.0 km</strong><span>Distance</span></div>
+                            <div><strong id="statPlanned">-</strong><span>Planned</span></div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="button" class="primary-btn" id="arrivedBtn"><i class="bi bi-check-circle"></i> I've arrived safely</button>
+                            <button type="button" class="secondary-btn" id="shareBtn"><i class="bi bi-share"></i> Share live location</button>
+                            <button type="button" class="secondary-btn" id="extendBtn"><i class="bi bi-plus-circle"></i> Add 10 minutes</button>
+                            <a href="../emergency/emergency-alert.html" class="danger-btn"><i class="bi bi-exclamation-triangle"></i> Emergency</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+</div>
+
+<!-- Safety check-in modal -->
+<div class="modal fade sh-modal" id="checkinModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content text-center p-3">
+            <div class="modal-body">
+                <div class="empty-icon mx-auto" style="background:#fff3df;color:#d58a1f"><i class="bi bi-bell-fill"></i></div>
+                <h5 class="modal-title mb-2">Are you safe?</h5>
+                <p style="font-size:12px;color:var(--muted)">Your trip time is over. Please confirm, or an alert will be recorded.</p>
+                <div class="checkin-count" id="checkinCount">60</div>
+                <div class="d-grid gap-2">
+                    <button type="button" class="primary-btn" id="imSafeBtn">I'm safe</button>
+                    <button type="button" class="danger-btn" id="needHelpBtn">I need help</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../js/main.js"></script>
+<script src="../../js/layout.js"></script>
+<script src="../../js/trip-tracker.js"></script>
+<script type="module" src="../../js/contacts-store.js"></script>
+<script type="module" src="../../js/auth-guard.js"></script>
+</body>
+</html>

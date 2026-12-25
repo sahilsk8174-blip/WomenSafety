@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Unsafe Area | SafeHer</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/reports.css">
+    <link rel="stylesheet" href="../../css/theme.css">
+</head>
+
+<body data-page="report" data-root="../../"
+      data-title="Report Unsafe Area" data-subtitle="Help other women by reporting unsafe places.">
+
+<div class="dashboard-wrapper">
+
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main-content">
+        <header class="topbar" id="topbar"></header>
+
+        <section class="content-area">
+
+            <div class="page-intro">
+                <div>
+                    <span class="section-eyebrow">COMMUNITY SAFETY</span>
+                    <h1>Report an Unsafe Area</h1>
+                    <p>
+                        Tell us what happened and where. Reports are reviewed and then appear on the
+                        safety heatmap so others can avoid risky places.
+                    </p>
+                </div>
+                <a href="safety-heatmap.html" class="ghost-btn"><i class="bi bi-activity"></i> View Heatmap</a>
+            </div>
+
+            <div class="report-layout">
+
+                <!-- FORM -->
+                <div class="panel">
+                    <form id="reportForm" novalidate>
+
+                        <div class="form-field">
+                            <label>What kind of problem is it?</label>
+                            <div class="pill-group" id="categoryGroup"></div>
+                            <div class="form-note text-danger" id="categoryError" hidden>Please choose a category.</div>
+                        </div>
+
+                        <div class="form-field">
+                            <label>How serious is it?</label>
+                            <div class="pill-group severity-scale" id="severityGroup"></div>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="placeName">Place or landmark</label>
+                            <input type="text" id="placeName" class="form-control" maxlength="100"
+                                   placeholder="Example: Near Swargate bus stand">
+                        </div>
+
+                        <div class="form-field">
+                            <label for="reportWhen">When did it happen?</label>
+                            <input type="datetime-local" id="reportWhen" class="form-control">
+                        </div>
+
+                        <div class="form-field">
+                            <label for="reportDesc">Describe what happened</label>
+                            <textarea id="reportDesc" class="form-control" maxlength="400"
+                                      placeholder="Write a few lines. Do not include names or phone numbers of people."></textarea>
+                            <div class="char-count"><span id="charCount">0</span>/400</div>
+                            <div class="form-note text-danger" id="descError" hidden>Please write at least 10 characters.</div>
+                        </div>
+
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" id="anonymous" checked>
+                            <label class="form-check-label" for="anonymous" style="font-size:12px">
+                                Submit anonymously
+                            </label>
+                        </div>
+
+                        <button type="submit" class="primary-btn w-100">
+                            <i class="bi bi-send"></i> Submit Report
+                        </button>
+
+                        <p class="form-note mt-3">
+                            <i class="bi bi-lock"></i>
+                            Do not use this form for emergencies. If you are in danger, call 112.
+                        </p>
+                    </form>
+                </div>
+
+                <!-- MAP + RECENT -->
+                <div>
+                    <div class="panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h5>Pin the location</h5>
+                                <p>Click on the map, drag the pin, or search for a place.</p>
+                            </div>
+                        </div>
+
+                        <div class="map-tools">
+                            <div class="search-box">
+                                <i class="bi bi-search"></i>
+                                <input type="text" id="placeSearch" placeholder="Search a place in Pune" autocomplete="off">
+                            </div>
+                            <button type="button" class="secondary-btn" id="searchBtn">Search</button>
+                            <button type="button" class="secondary-btn" id="myLocationBtn" title="Use my location" aria-label="Use my location">
+                                <i class="bi bi-crosshair"></i>
+                            </button>
+                        </div>
+
+                        <div id="reportMap" class="map-box"></div>
+
+                        <div class="pin-info" id="pinInfo">
+                            <i class="bi bi-geo-alt"></i>
+                            <span>No location selected yet.</span>
+                        </div>
+                        <div class="form-note text-danger" id="pinError" hidden>Please select a location on the map.</div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h5>Your recent reports</h5>
+                                <p>Stored on this device.</p>
+                            </div>
+                        </div>
+                        <div id="recentReports"></div>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+    </main>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../js/main.js"></script>
+<script src="../../js/layout.js"></script>
+<script src="../../js/reports.js"></script>
+<script type="module" src="../../js/reports-store.js"></script>
+<script type="module" src="../../js/auth-guard.js"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/emergency.css">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+</head>
+
+<!-- Looks like a normal calculator on purpose. -->
+<body class="calc-body">
+
+<div class="calc-shell">
+
+    <div class="calc-top">
+        <span>Calculator <span id="calcDot" style="display:none;width:6px;height:6px;border-radius:50%;background:#34c759;vertical-align:middle;margin-left:4px"></span></span>
+        <button class="calc-menu-btn" id="menuBtn" aria-label="More options"><i class="bi bi-three-dots"></i></button>
+    </div>
+
+    <div class="calc-menu" id="calcMenu">
+        <button type="button" id="setCodeBtn">Change secret code</button>
+        <button type="button" id="helpBtn">How it works</button>
+        <a href="../dashboard.html">Exit to SafeHer</a>
+    </div>
+
+    <div class="calc-display" id="display" aria-live="polite">0</div>
+
+    <div class="calc-keys">
+        <button class="calc-key fn" data-action="clear" id="clearKey">AC</button>
+        <button class="calc-key fn" data-action="sign">+/-</button>
+        <button class="calc-key fn" data-action="percent">%</button>
+        <button class="calc-key op" data-action="op" data-op="/">÷</button>
+
+        <button class="calc-key" data-digit="7">7</button>
+        <button class="calc-key" data-digit="8">8</button>
+        <button class="calc-key" data-digit="9">9</button>
+        <button class="calc-key op" data-action="op" data-op="*">×</button>
+
+        <button class="calc-key" data-digit="4">4</button>
+        <button class="calc-key" data-digit="5">5</button>
+        <button class="calc-key" data-digit="6">6</button>
+        <button class="calc-key op" data-action="op" data-op="-">−</button>
+
+        <button class="calc-key" data-digit="1">1</button>
+        <button class="calc-key" data-digit="2">2</button>
+        <button class="calc-key" data-digit="3">3</button>
+        <button class="calc-key op" data-action="op" data-op="+">+</button>
+
+        <button class="calc-key zero" data-digit="0">0</button>
+        <button class="calc-key" data-action="dot">.</button>
+        <button class="calc-key op" data-action="equals" id="equalsKey">=</button>
+    </div>
+
+</div>
+
+<script src="../../js/main.js"></script>
+<script src="../../js/calculator.js"></script>
+</body>
+</html>

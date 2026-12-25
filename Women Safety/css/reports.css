@@ -1,0 +1,60 @@
+/* Report unsafe area, safety heatmap, trip history */
+
+.report-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+
+.severity-scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.severity-scale label { justify-content: center; border-radius: 10px; flex-direction: column; padding: 9px 4px; gap: 2px; text-align: center; }
+.severity-scale label strong { font-size: 15px; }
+.severity-scale label span { font-size: 9px; font-weight: 600; opacity: .85; }
+
+.char-count { font-size: 10px; color: var(--muted); text-align: right; margin-top: 4px; }
+
+.pin-info {
+    display: flex; align-items: center; gap: 10px; font-size: 11px; color: #56536b;
+    background: #f7f7fb; border-radius: 10px; padding: 10px 13px; margin-top: 12px;
+}
+.pin-info i { color: var(--primary); font-size: 16px; }
+.pin-info.set { background: #e6f7ef; color: #14804f; }
+.pin-info.set i { color: var(--success); }
+
+.map-tools { display: flex; gap: 8px; margin-bottom: 12px; }
+.map-tools .search-box { min-width: 0; }
+
+.report-card {
+    display: flex; gap: 13px; padding: 13px 0; border-bottom: 1px solid #f3f3f8;
+}
+.report-card:last-child { border-bottom: none; }
+.report-card .rc-icon {
+    width: 38px; height: 38px; border-radius: 11px; background: #fff3df; color: #d58a1f;
+    display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0;
+}
+.report-card h6 { font-size: 12px; font-weight: 800; margin: 0 0 2px; }
+.report-card p { font-size: 11px; color: var(--muted); margin: 0; line-height: 1.6; }
+
+/* ---------- Heatmap ---------- */
+.heat-layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 22px; align-items: start; }
+.filter-panel .form-field { margin-bottom: 14px; }
+.filter-panel select, .filter-panel input[type=range] { width: 100%; }
+.filter-panel select { height: 41px; border: 1px solid #e7e6ef; border-radius: 9px; padding: 0 10px; font-size: 12px; background: #fff; }
+.heat-map { height: 560px; }
+.layer-switch { display: flex; gap: 8px; margin-bottom: 14px; }
+.layer-switch button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.legend-bar { height: 10px; border-radius: 6px; background: linear-gradient(90deg, #4ade9a, #f5d64e, #f59e42, #e5484d); margin: 6px 0 4px; }
+.legend-labels { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); }
+.top-areas li { display: flex; justify-content: space-between; font-size: 12px; padding: 7px 0; border-bottom: 1px solid #f3f3f8; }
+.top-areas { list-style: none; padding: 0; margin: 0; }
+
+/* ---------- History ---------- */
+.trip-row { display: flex; align-items: center; gap: 14px; padding: 15px 0; border-bottom: 1px solid #f3f3f8; }
+.trip-row:last-child { border-bottom: none; }
+.trip-icon { width: 44px; height: 44px; border-radius: 13px; background: #f2edff; color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0; }
+.trip-icon.sos { background: #ffeded; color: var(--danger); }
+.trip-meta { display: flex; flex-wrap: wrap; gap: 14px; font-size: 11px; color: var(--muted); margin-top: 3px; }
+.trip-meta i { margin-right: 4px; color: #a9a6c0; }
+
+@media (max-width: 1100px) { .heat-layout { grid-template-columns: 1fr; } }
+@media (max-width: 992px) { .report-layout { grid-template-columns: 1fr; } }
+@media (max-width: 480px) {
+    .heat-map { height: 420px; }
+    .trip-row { flex-wrap: wrap; }
+}

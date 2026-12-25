@@ -1,0 +1,26 @@
+/* Active trip page */
+
+.trip-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+.trip-map { height: 440px; }
+
+.timer-card { text-align: center; }
+.timer-big { font-family: 'Nunito', sans-serif; font-size: 54px; font-weight: 800; line-height: 1; margin: 6px 0 4px; letter-spacing: 1px; }
+.timer-label { font-size: 11px; color: var(--muted); }
+.timer-card.late .timer-big { color: var(--danger); }
+
+.trip-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0; }
+.trip-stats div { background: #f7f7fb; border-radius: 11px; padding: 11px 6px; }
+.trip-stats strong { display: block; font-size: 15px; font-family: 'Nunito', sans-serif; }
+.trip-stats span { font-size: 10px; color: var(--muted); }
+
+.progress-track { height: 8px; border-radius: 6px; background: #eeedf4; overflow: hidden; margin-top: 12px; }
+.progress-bar-fill { height: 100%; width: 0; background: linear-gradient(90deg, #9374f0, #7357d9); border-radius: 6px; transition: width .6s; }
+.timer-card.late .progress-bar-fill { background: var(--danger); }
+
+.live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--success); margin-right: 6px; animation: livePulse 1.6s infinite; }
+@keyframes livePulse { 0% { box-shadow: 0 0 0 0 rgba(37,165,114,.5); } 100% { box-shadow: 0 0 0 9px rgba(37,165,114,0); } }
+
+.checkin-count { font-family: 'Nunito', sans-serif; font-size: 52px; font-weight: 800; color: var(--danger); text-align: center; line-height: 1; margin: 6px 0 12px; }
+
+@media (max-width: 992px) { .trip-layout { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .trip-map { height: 320px; } .timer-big { font-size: 44px; } }

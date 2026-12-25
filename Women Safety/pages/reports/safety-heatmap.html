@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Safety Heatmap | SafeHer</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/reports.css">
+    <link rel="stylesheet" href="../../css/theme.css">
+</head>
+
+<body data-page="heatmap" data-root="../../"
+      data-title="Safety Heatmap" data-subtitle="See where women have reported problems.">
+
+<div class="dashboard-wrapper">
+
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="main-content">
+        <header class="topbar" id="topbar"></header>
+
+        <section class="content-area">
+
+            <div class="page-intro">
+                <div>
+                    <span class="section-eyebrow">AREA INSIGHTS</span>
+                    <h1>Safety Heatmap</h1>
+                    <p>
+                        Warmer colours show areas with more or more serious reports. Use the filters
+                        to see what changes at night or for a specific type of problem.
+                    </p>
+                </div>
+                <a href="report-unsafe-area.html" class="primary-btn"><i class="bi bi-flag"></i> Report an Area</a>
+            </div>
+
+            <div class="info-notice" id="noDataNote" hidden>
+                <div class="notice-icon"><i class="bi bi-info-circle"></i></div>
+                <div>
+                    <h6>No reports yet</h6>
+                    <p>The map fills up as women submit reports. <a href="report-unsafe-area.html">Submit the first report</a>.</p>
+                </div>
+            </div>
+
+            <div class="stat-grid">
+                <div class="stat-card"><div class="stat-icon tone-purple"><i class="bi bi-pin-map"></i></div>
+                    <div><h3 id="statTotal">0</h3><p>Incidents shown</p></div></div>
+                <div class="stat-card"><div class="stat-icon tone-red"><i class="bi bi-exclamation-octagon"></i></div>
+                    <div><h3 id="statHigh">0</h3><p>High severity (4-5)</p></div></div>
+                <div class="stat-card"><div class="stat-icon tone-orange"><i class="bi bi-moon-stars"></i></div>
+                    <div><h3 id="statNight">0%</h3><p>Reported at night</p></div></div>
+                <div class="stat-card"><div class="stat-icon tone-blue"><i class="bi bi-tag"></i></div>
+                    <div><h3 id="statTop" style="font-size:15px">-</h3><p>Most common type</p></div></div>
+            </div>
+
+            <div class="heat-layout">
+
+                <!-- FILTERS -->
+                <aside>
+                    <div class="panel filter-panel">
+                        <div class="panel-heading"><div><h5>Filters</h5><p>Narrow down the map.</p></div></div>
+
+                        <div class="form-field">
+                            <label for="fCategory">Type of problem</label>
+                            <select id="fCategory"></select>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="fTime">Time of day</label>
+                            <select id="fTime">
+                                <option value="all">Any time</option>
+                                <option value="day">Day (6 AM - 6 PM)</option>
+                                <option value="night">Night (6 PM - 6 AM)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-field">
+                            <label for="fSeverity">Minimum severity: <strong id="sevLabel">1</strong></label>
+                            <input type="range" id="fSeverity" min="1" max="5" value="1">
+                        </div>
+
+                        <div class="form-field mb-0">
+                            <label>Colour scale</label>
+                            <div class="legend-bar"></div>
+                            <div class="legend-labels"><span>Fewer</span><span>More reports</span></div>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-heading"><div><h5>Most reported places</h5></div></div>
+                        <ul class="top-areas" id="topAreas"></ul>
+                    </div>
+                </aside>
+
+                <!-- MAP -->
+                <div class="panel">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div class="layer-switch mb-0">
+                            <button type="button" class="secondary-btn btn-sm active" id="layerHeat"><i class="bi bi-fire"></i> Heatmap</button>
+                            <button type="button" class="secondary-btn btn-sm" id="layerPins"><i class="bi bi-geo-alt"></i> Points</button>
+                        </div>
+                        <button type="button" class="ghost-btn btn-sm" id="locateBtn"><i class="bi bi-crosshair"></i> My location</button>
+                    </div>
+                    <div id="heatMap" class="map-box heat-map"></div>
+                </div>
+
+            </div>
+
+        </section>
+    </main>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../../js/main.js"></script>
+<script src="../../js/layout.js"></script>
+<script src="../../js/heatmap.js"></script>
+<script type="module" src="../../js/reports-store.js"></script>
+<script type="module" src="../../js/auth-guard.js"></script>
+</body>
+</html>
