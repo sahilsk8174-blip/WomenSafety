@@ -112,7 +112,14 @@
         document.getElementById("sentLocation").textContent = "Getting your location...";
         showEmailStatus({ ok: true, message: "Sending email alerts to your trusted contacts..." });
 
-        const alert = await SafeHer.triggerSOS("button");
+        const extraInput = document.getElementById("extraEmail");
+        const extraRaw = extraInput ? extraInput.value.trim() : "";
+        const extraEmails = extraRaw && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(extraRaw) ? [extraRaw] : [];
+        if (extraRaw && extraEmails.length === 0) {
+            SafeHer.toast("Extra email address looked invalid and was skipped.", "info");
+        }
+
+        const alert = await SafeHer.triggerSOS("button", { extraEmails: extraEmails });
         const coords = alert.lat !== null ? { lat: alert.lat, lng: alert.lng } : null;
 
         lastMessage = SafeHer.buildAlertMessage(coords);

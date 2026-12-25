@@ -211,15 +211,13 @@ const SafeHer = (function () {
         }
 
         const store = await waitForContacts(3500);
-        if (!store) {
-            return { ok: false, code: "NO_CONTACTS_STORE", message: "Could not load your trusted contacts to send emails." };
-        }
-
-        let contacts;
-        try {
-            contacts = await store.list();
-        } catch (e) {
-            return { ok: false, code: "LOAD_FAILED", message: "Could not load your trusted contacts from your account." };
+        let contacts = [];
+        if (store) {
+            try {
+                contacts = await store.list();
+            } catch (e) {
+                contacts = [];
+            }
         }
 
         if (Array.isArray(opts.contactIds) && opts.contactIds.length > 0) {
@@ -227,12 +225,26 @@ const SafeHer = (function () {
             contacts = contacts.filter(function (c) { return allowed.indexOf(String(c.id)) > -1; });
         }
 
-        const recipients = contacts
-            .filter(function (c) { return c.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(c.email).trim()); })
-            .map(function (c) { return { name: c.name, email: String(c.email).trim() }; });
+        const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const seen = new Set();
+        const recipients = [];
+        function addRecipient(name, rawEmail) {
+            const email = String(rawEmail || "").trim().toLowerCase();
+            if (!email || !emailRe.test(email) || seen.has(email) || recipients.length >= 5) return;
+            seen.add(email);
+            recipients.push({ name: name || "", email: email });
+        }
+
+        contacts.forEach(function (c) { addRecipient(c.name, c.email); });
+        if (Array.isArray(opts.extraEmails)) {
+            opts.extraEmails.forEach(function (addr) { addRecipient("", addr); });
+        }
 
         if (recipients.length === 0) {
-            return { ok: false, code: "NO_EMAILS", message: "No trusted contacts have an email address added yet. Add one in Trusted Contacts." };
+            if (!store) {
+                return { ok: false, code: "NO_CONTACTS_STORE", message: "Could not load your trusted contacts to send emails." };
+            }
+            return { ok: false, code: "NO_EMAILS", message: "No trusted contacts have an email address added yet. Add one in Trusted Contacts or enter an email on the SOS page." };
         }
 
         try {
