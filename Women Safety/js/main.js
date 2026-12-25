@@ -182,12 +182,104 @@ const SafeHer = (function () {
         return text;
     }
 
-    // Records an alert and returns it.
-    // NOTE: a website cannot silently send SMS. With Firebase you would
-    // also push this alert to Firestore / a Cloud Function here.
-    async function triggerSOS(source) {
-        let coords = null;
-        try { coords = await getLocation({ timeout: 8000 }); } catch (e) { coords = null; }
+    function waitForContacts(timeoutMs) {
+        return new Promise(function (resolve) {
+            if (window.SafeHerContacts) { resolve(window.SafeHerContacts); return; }
+            let done = false;
+            const finish = function (store) {
+                if (done) return;
+                done = true;
+                clearTimeout(timer);
+                resolve(store || null);
+            };
+            const timer = setTimeout(function () { finish(null); }, timeoutMs || 3500);
+            document.addEventListener("safeher-contacts-ready", function () {
+                finish(window.SafeHerContacts);
+            }, { once: true });
+        });
+    }
+
+    async function sendEmailAlerts(alert, opts) {
+        opts = opts || {};
+        if (!/^https?:$/.test(window.location.protocol)) {
+            return { ok: false, code: "OFFLINE", message: "Email alerts only work when opened from the live website." };
+        }
+
+        const user = window.currentUser;
+        if (!user || typeof user.getIdToken !== "function") {
+            return { ok: false, code: "NO_AUTH", message: "Please log in again to send automatic email alerts." };
+        }
+
+        const store = await waitForContacts(3500);
+        if (!store) {
+            return { ok: false, code: "NO_CONTACTS_STORE", message: "Could not load your trusted contacts to send emails." };
+        }
+
+        let contacts;
+        try {
+            contacts = await store.list();
+        } catch (e) {
+            return { ok: false, code: "LOAD_FAILED", message: "Could not load your trusted contacts from your account." };
+        }
+
+        if (Array.isArray(opts.contactIds) && opts.contactIds.length > 0) {
+            const allowed = opts.contactIds.map(String);
+            contacts = contacts.filter(function (c) { return allowed.indexOf(String(c.id)) > -1; });
+        }
+
+        const recipients = contacts
+            .filter(function (c) { return c.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(c.email).trim()); })
+            .map(function (c) { return { name: c.name, email: String(c.email).trim() }; });
+
+        if (recipients.length === 0) {
+            return { ok: false, code: "NO_EMAILS", message: "No trusted contacts have an email address added yet. Add one in Trusted Contacts." };
+        }
+
+        try {
+            const idToken = await user.getIdToken();
+            const res = await fetch("/.netlify/functions/send-sos", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    idToken: idToken,
+                    recipients: recipients,
+                    source: alert.source,
+                    lat: alert.lat,
+                    lng: alert.lng,
+                    accuracy: alert.accuracy,
+                    destination: opts.destination || "",
+                    ts: alert.ts
+                })
+            });
+            const data = await res.json().catch(function () { return {}; });
+            if (!res.ok || !data.ok) {
+                return {
+                    ok: false,
+                    code: data.code || "SEND_FAILED",
+                    message: data.error || "Could not send automatic email alerts."
+                };
+            }
+            const count = data.sent || recipients.length;
+            const partial = data.failed > 0 ? " (" + data.failed + " failed)" : "";
+            return {
+                ok: true,
+                sent: count,
+                failed: data.failed || 0,
+                message: "Email alert sent to " + count + (count === 1 ? " trusted contact" : " trusted contacts") + partial + "."
+            };
+        } catch (e) {
+            return { ok: false, code: "NETWORK", message: "Network error while sending email alerts. Use SMS/WhatsApp buttons below." };
+        }
+    }
+
+    // Records an alert locally and sends automatic email alerts via Netlify Function
+    // to any trusted contacts who have an email address saved.
+    async function triggerSOS(source, opts) {
+        opts = opts || {};
+        let coords = opts.coords || null;
+        if (!coords) {
+            try { coords = await getLocation({ timeout: 8000 }); } catch (e) { coords = null; }
+        }
 
         const alert = {
             id: uid(),
@@ -202,6 +294,14 @@ const SafeHer = (function () {
         const list = getAlerts();
         list.unshift(alert);
         saveAlerts(list);
+
+        const emailStatus = await sendEmailAlerts(alert, opts);
+        alert.emailStatus = emailStatus;
+        if (emailStatus.ok) {
+            alert.status = "emailed";
+            list[0] = alert;
+            saveAlerts(list);
+        }
         return alert;
     }
 

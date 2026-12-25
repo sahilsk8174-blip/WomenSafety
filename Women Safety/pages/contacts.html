@@ -48,9 +48,9 @@
                 <div>
                     <h6>About your trusted contacts</h6>
                     <p>
-                        These contacts are intended to be part of your safety
-                        circle. Adding someone here does not automatically
-                        send them alerts or messages.
+                        These contacts are part of your safety circle. Contacts
+                        with an email address receive an automatic SOS email with
+                        your location whenever you trigger an alert.
                     </p>
                 </div>
             </div>
@@ -140,6 +140,13 @@
                     </div>
 
                     <div class="form-field">
+                        <label for="contactEmail">Email Address <span style="font-weight:500;color:var(--muted)">(for automatic SOS alerts)</span></label>
+                        <input type="email" id="contactEmail" class="form-control"
+                               placeholder="name@example.com" maxlength="100"
+                               autocomplete="email">
+                    </div>
+
+                    <div class="form-field">
                         <label for="contactRelation">Relationship</label>
                         <select id="contactRelation" class="form-select" required>
                             <option value="">Select relationship</option>
@@ -153,7 +160,7 @@
 
                     <p class="form-note">
                         <i class="bi bi-lock"></i>
-                        Contact details are saved on this device only.
+                        Contacts are saved securely to your account.
                     </p>
 
                 </div>

@@ -47,10 +47,13 @@ function displayContacts() {
         const phone = document.createElement("p");
         phone.textContent = contact.phone;
 
+        const email = document.createElement("p");
+        email.textContent = contact.email ? contact.email : "No email (edit to enable auto alerts)";
+
         const relation = document.createElement("span");
         relation.textContent = contact.relation;
 
-        details.append(name, phone, relation);
+        details.append(name, phone, email, relation);
 
         const actions = document.createElement("div");
         actions.className = "contact-actions";
@@ -91,12 +94,15 @@ contactForm.addEventListener("submit", async function (event) {
 
     const name = document.getElementById("contactName").value.trim();
     const phone = document.getElementById("contactPhone").value.trim();
+    const email = document.getElementById("contactEmail").value.trim().toLowerCase();
     const relation = document.getElementById("contactRelation").value;
 
     const phoneDigits = phone.replace(/\D/g, "");
+    const emailValid = !email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
     if (name.length < 2) { SafeHer.toast("Please enter a valid name.", "error"); return; }
     if (phoneDigits.length < 10 || phoneDigits.length > 15) { SafeHer.toast("Please enter a valid phone number.", "error"); return; }
+    if (!emailValid) { SafeHer.toast("Please enter a valid email address.", "error"); return; }
     if (!relation) { SafeHer.toast("Please select a relationship.", "error"); return; }
 
     const store = window.SafeHerContacts;
@@ -108,12 +114,13 @@ contactForm.addEventListener("submit", async function (event) {
     try {
         if (editingContactId !== null) {
 
-            await store.update(editingContactId, { name: name, phone: phone, relation: relation });
+            await store.update(editingContactId, { name: name, phone: phone, email: email, relation: relation });
 
             const contact = contacts.find(function (item) { return item.id === editingContactId; });
             if (contact) {
                 contact.name = name;
                 contact.phone = phone;
+                contact.email = email;
                 contact.relation = relation;
             }
 
@@ -125,8 +132,8 @@ contactForm.addEventListener("submit", async function (event) {
                 return;
             }
 
-            const id = await store.add({ name: name, phone: phone, relation: relation });
-            contacts.push({ id: id, name: name, phone: phone, relation: relation });
+            const id = await store.add({ name: name, phone: phone, email: email, relation: relation });
+            contacts.push({ id: id, name: name, phone: phone, email: email, relation: relation });
         }
     } catch (error) {
         saveButton.disabled = false;
@@ -159,6 +166,7 @@ function editContact(id) {
 
     document.getElementById("contactName").value = contact.name;
     document.getElementById("contactPhone").value = contact.phone;
+    document.getElementById("contactEmail").value = contact.email || "";
     document.getElementById("contactRelation").value = contact.relation;
 
     contactModal.show();

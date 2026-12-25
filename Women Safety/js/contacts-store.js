@@ -19,7 +19,7 @@ window.SafeHerContacts = {
             .map(function (d) {
                 const x = d.data();
                 return {
-                    id: d.id, name: x.name, phone: x.phone, relation: x.relation,
+                    id: d.id, name: x.name, phone: x.phone, email: x.email || "", relation: x.relation,
                     createdAt: x.createdAt && x.createdAt.toMillis ? x.createdAt.toMillis() : 0
                 };
             })
@@ -28,14 +28,14 @@ window.SafeHerContacts = {
 
     async add(contact) {
         const ref = await addDoc(contactsRef(), {
-            name: contact.name, phone: contact.phone, relation: contact.relation, createdAt: serverTimestamp()
+            name: contact.name, phone: contact.phone, email: contact.email || "", relation: contact.relation, createdAt: serverTimestamp()
         });
         return ref.id;
     },
 
     async update(id, contact) {
         await updateDoc(doc(db, "users", auth.currentUser.uid, "contacts", id), {
-            name: contact.name, phone: contact.phone, relation: contact.relation
+            name: contact.name, phone: contact.phone, email: contact.email || "", relation: contact.relation
         });
     },
 

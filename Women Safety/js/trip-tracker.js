@@ -175,7 +175,10 @@
     // message already written for the contacts chosen at the start of the trip.
     async function raiseAlert() {
         closeCheckin();
-        const alert = await SafeHer.triggerSOS("trip");
+        const alert = await SafeHer.triggerSOS("trip", {
+            destination: trip.destination,
+            contactIds: trip.notify || []
+        });
         const last = trip.path[trip.path.length - 1];
 
         const params = new URLSearchParams({
@@ -185,6 +188,10 @@
         });
         if (alert.lat !== null) { params.set("lat", alert.lat); params.set("lng", alert.lng); }
         else if (last) { params.set("lat", last[0]); params.set("lng", last[1]); }
+        if (alert.emailStatus && alert.emailStatus.message) {
+            params.set("emailOk", alert.emailStatus.ok ? "1" : "0");
+            params.set("emailMsg", alert.emailStatus.message);
+        }
 
         finishTrip("sos", "../emergency/emergency-alert.html?" + params.toString());
     }
