@@ -81,7 +81,7 @@
 
     function openSheet(kind, button) {
         fillSheet(kind === "top" ? topMore : dockMore);
-        sheet.className = "more-sheet " + kind;
+        sheet.className = "more-sheet " + (kind === "top" ? "top" : "dock-sheet");
         sheet.hidden = false;
         backdrop.hidden = false;
         button.setAttribute("aria-expanded", "true");
