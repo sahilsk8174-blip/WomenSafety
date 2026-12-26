@@ -249,20 +249,30 @@ const SafeHer = (function () {
 
         try {
             const idToken = await user.getIdToken();
-            const res = await fetch("/.netlify/functions/send-sos", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    idToken: idToken,
-                    recipients: recipients,
-                    source: alert.source,
-                    lat: alert.lat,
-                    lng: alert.lng,
-                    accuracy: alert.accuracy,
-                    destination: opts.destination || "",
-                    ts: alert.ts
-                })
+            const requestBody = JSON.stringify({
+                idToken: idToken,
+                recipients: recipients,
+                source: alert.source,
+                lat: alert.lat,
+                lng: alert.lng,
+                accuracy: alert.accuracy,
+                destination: opts.destination || "",
+                ts: alert.ts
             });
+
+            const endpoints = /\.vercel\.app$/i.test(window.location.hostname)
+                ? ["/api/send-sos", "/.netlify/functions/send-sos"]
+                : ["/.netlify/functions/send-sos", "/api/send-sos"];
+
+            let res = null;
+            for (let i = 0; i < endpoints.length; i++) {
+                res = await fetch(endpoints[i], {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: requestBody
+                });
+                if (res.status !== 404) break;
+            }
             const data = await res.json().catch(function () { return {}; });
             if (!res.ok || !data.ok) {
                 return {
