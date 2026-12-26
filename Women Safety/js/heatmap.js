@@ -136,8 +136,14 @@
     SafeHer.whenDB(function (store) {
         store.all().then(function (list) {
             allPoints = SafeHer.reportsToPoints(list);
-        }).catch(function () {
-            SafeHer.toast("Could not load reports. Check your internet.", "error");
+        }).catch(function (error) {
+            const code = error && error.code ? error.code : "";
+            SafeHer.toast(
+                code === "permission-denied"
+                    ? "Firestore blocked reading shared reports (check published Firestore rules)."
+                    : "Could not load reports. Check your internet.",
+                "error"
+            );
         }).then(function () {
             loaded = true;
             render();

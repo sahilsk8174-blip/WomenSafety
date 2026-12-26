@@ -184,10 +184,25 @@
     async function renderRecent() {
         const box = document.getElementById("recentReports");
         let list = [];
-        try { list = (await window.SafeHerReports.mine()).slice(0, 4); } catch (error) { list = []; }
+        let loadError = "";
+        try {
+            list = (await window.SafeHerReports.all()).slice(0, 6);
+        } catch (error) {
+            list = [];
+            loadError = error && error.code ? error.code : "load-failed";
+        }
+
+        if (loadError) {
+            box.innerHTML = '<p class="form-note text-danger" style="margin:0">' +
+                (loadError === "permission-denied"
+                    ? "Could not load community reports (Firestore rules denied read access)."
+                    : "Could not load community reports. Check your internet and refresh.") +
+                '</p>';
+            return;
+        }
 
         if (list.length === 0) {
-            box.innerHTML = '<p class="form-note" style="margin:0">You have not submitted any reports yet.</p>';
+            box.innerHTML = '<p class="form-note" style="margin:0">No community reports submitted yet.</p>';
             return;
         }
 

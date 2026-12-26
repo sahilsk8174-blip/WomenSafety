@@ -24,6 +24,35 @@
     let routeLines = [];
     let markers = [];
     let routes = [];
+    let reportLayer = L.layerGroup().addTo(map);
+    let pointsError = "";
+
+    function severityColor(s) {
+        return ["#4ade9a", "#a3d95b", "#f5d64e", "#f59e42", "#e5484d"][Math.max(0, Math.min(4, s - 1))];
+    }
+
+    function drawReportMarkers() {
+        reportLayer.clearLayers();
+        safetyPoints.forEach(function (pt) {
+            const cat = SafeHer.CATEGORIES[pt.category] || SafeHer.CATEGORIES.other;
+            const popup =
+                '<div style="font-size:12px;line-height:1.45;max-width:220px">' +
+                '<strong>' + SafeHer.escapeHtml(cat.label) + '</strong><br>' +
+                '<span>' + SafeHer.escapeHtml(pt.place) + '</span><br>' +
+                '<span>Severity: <strong>' + pt.severity + '/5</strong></span>' +
+                (pt.when ? '<br><span style="color:#666">' + SafeHer.escapeHtml(SafeHer.formatDate(pt.when)) + '</span>' : '') +
+                (pt.description ? '<div style="margin-top:5px;color:#444">' + SafeHer.escapeHtml(pt.description) + '</div>' : '') +
+                '</div>';
+
+            L.circleMarker([pt.lat, pt.lng], {
+                radius: 6 + pt.severity,
+                color: "#ffffff",
+                weight: 2,
+                fillColor: severityColor(pt.severity),
+                fillOpacity: 0.9
+            }).bindPopup(popup).addTo(reportLayer);
+        });
+    }
 
     const COLORS = { fast: "#4288e8", safe: "#2eaf7d", alt: "#8d8aa0" };
     // Distance and the road geometry come from the routing server.
@@ -169,9 +198,12 @@
         resultsBox.innerHTML = routes.map(function (r, i) {
             const mins = Math.max(1, Math.round(r.duration / 60));
             const scoreClass = r.score >= 70 ? "score-good" : r.score >= 40 ? "score-mid" : "score-bad";
-            const note = noData ? "No safety reports exist for this area yet, so the safety score is not meaningful."
+            const note = pointsError
+                ? "Could not load community reports right now (" + SafeHer.escapeHtml(pointsError) + ")."
+                : noData
+                ? "No safety reports exist for this area yet, so the safety score is not meaningful."
                 : r.nearby === 0
-                ? "No reported incidents near this route."
+                ? "No reported incidents within 150 m of this route."
                 : r.nearby + " reported incident" + (r.nearby === 1 ? "" : "s") + " within 150 m of this route.";
 
             return '<button type="button" class="route-card" data-index="' + i + '">' +
@@ -191,16 +223,48 @@
         });
     }
 
-    // community reports used for the safety score
-    function loadPoints() {
+    // community reports used for the safety score & shown on the map
+    function waitForDB(timeoutMs) {
         return new Promise(function (resolve) {
-            SafeHer.whenDB(function (store) {
-                store.all().then(function (list) { safetyPoints = SafeHer.reportsToPoints(list); })
-                    .catch(function () { safetyPoints = []; })
-                    .then(resolve);
-            });
+            if (window.SafeHerReports) { resolve(window.SafeHerReports); return; }
+            let done = false;
+            const finish = function (store) {
+                if (done) return;
+                done = true;
+                clearTimeout(timer);
+                resolve(store || null);
+            };
+            const timer = setTimeout(function () { finish(null); }, timeoutMs || 6000);
+            document.addEventListener("safeher-db-ready", function () { finish(window.SafeHerReports); }, { once: true });
         });
     }
+
+    async function loadPoints() {
+        const store = await waitForDB(6000);
+        if (!store) {
+            pointsError = "database still connecting";
+            return;
+        }
+        try {
+            const list = await store.all();
+            safetyPoints = SafeHer.reportsToPoints(list);
+            pointsError = "";
+            drawReportMarkers();
+        } catch (error) {
+            safetyPoints = [];
+            pointsError = error && error.code ? error.code : "load failed";
+            drawReportMarkers();
+            SafeHer.toast(
+                pointsError === "permission-denied"
+                    ? "Firestore blocked reading shared reports (check published Firestore rules)."
+                    : "Could not load community safety reports.",
+                "error"
+            );
+        }
+    }
+
+    // Show all community reports on the map right away
+    loadPoints();
 
     // ---------- Form ----------
     routeForm.addEventListener("submit", async function (event) {
@@ -241,6 +305,7 @@
             });
             markers.push(L.marker([a.lat, a.lng]).addTo(map).bindPopup("Start"));
             markers.push(L.marker([b.lat, b.lng]).addTo(map).bindPopup("Destination"));
+            reportLayer.eachLayer(function (layer) { if (layer.bringToFront) layer.bringToFront(); });
             map.fitBounds(L.featureGroup(routeLines).getBounds(), { padding: [30, 30] });
 
             renderResults(destination);

@@ -349,15 +349,22 @@ const SafeHer = (function () {
         document.addEventListener("safeher-contacts-ready", function () { fn(window.SafeHerContacts); }, { once: true });
     }
 
-    // Turns report documents into map points
+    // Turns report documents into map points (without exposing userId)
     function reportsToPoints(list) {
-        return list.map(function (r) {
-            return {
-                lat: r.lat, lng: r.lng, category: r.category, severity: r.severity,
-                hour: new Date(r.when || r.createdAt).getHours(),
-                place: r.place
-            };
-        });
+        return (list || [])
+            .filter(function (r) { return isFinite(Number(r.lat)) && isFinite(Number(r.lng)); })
+            .map(function (r) {
+                return {
+                    lat: Number(r.lat),
+                    lng: Number(r.lng),
+                    category: r.category || "other",
+                    severity: Math.max(1, Math.min(5, Math.round(Number(r.severity) || 3))),
+                    hour: new Date(r.when || r.createdAt).getHours(),
+                    place: r.place || "Reported location",
+                    description: r.description || "",
+                    when: r.when || r.createdAt
+                };
+            });
     }
 
     return {

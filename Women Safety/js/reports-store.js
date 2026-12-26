@@ -11,8 +11,14 @@ await auth.authStateReady();
 
 function toReport(snap) {
     const data = snap.data();
+    const createdAt = data.createdAt && data.createdAt.toMillis
+        ? data.createdAt.toMillis()
+        : (typeof data.createdAt === "number" ? data.createdAt : Date.now());
     return Object.assign({ id: snap.id }, data, {
-        createdAt: data.createdAt && data.createdAt.toMillis ? data.createdAt.toMillis() : Date.now()
+        lat: Number(data.lat),
+        lng: Number(data.lng),
+        severity: Number(data.severity) || 3,
+        createdAt: createdAt
     });
 }
 
@@ -23,11 +29,11 @@ window.SafeHerReports = {
         if (!user) throw new Error("Please log in again.");
         const ref = await addDoc(collection(db, "reports"), {
             category: report.category,
-            severity: report.severity,
+            severity: Math.round(Number(report.severity)),
             description: report.description,
             place: report.place,
-            lat: report.lat,
-            lng: report.lng,
+            lat: Number(report.lat),
+            lng: Number(report.lng),
             when: report.when,
             anonymous: report.anonymous,
             userId: user.uid,
@@ -37,8 +43,9 @@ window.SafeHerReports = {
     },
 
     async all() {
-        const snap = await getDocs(query(collection(db, "reports"), orderBy("createdAt", "desc")));
-        return snap.docs.map(toReport);
+        // Fetch without orderBy so documents with a missing/pending createdAt are never excluded
+        const snap = await getDocs(collection(db, "reports"));
+        return snap.docs.map(toReport).sort(function (a, b) { return b.createdAt - a.createdAt; });
     },
 
     async mine() {
