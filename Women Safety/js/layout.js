@@ -68,13 +68,15 @@
     // ---------- "More" sheet ----------
     const sheet = document.createElement("div");
     sheet.className = "more-sheet";
+    sheet.setAttribute("role", "menu");
+    sheet.setAttribute("aria-label", "More options");
     sheet.hidden = true;
     const backdrop = document.createElement("div");
     backdrop.className = "sheet-backdrop";
     backdrop.hidden = true;
 
     function fillSheet(ids) {
-        sheet.innerHTML = '<div class="sheet-handle"></div>' + ids.map(function (id) { return link(id, "sheet-item"); }).join("");
+        sheet.innerHTML = '<div class="sheet-handle" aria-hidden="true"></div>' + ids.map(function (id) { return link(id, "sheet-item"); }).join("");
     }
 
     function openSheet(kind, button) {
@@ -90,13 +92,32 @@
         document.querySelectorAll(".more-btn").forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
     }
 
+    backdrop.addEventListener("click", closeSheet);
+
     document.addEventListener("click", function (e) {
         const btn = e.target.closest(".more-btn");
-        if (btn) { sheet.hidden ? openSheet(btn.dataset.more, btn) : closeSheet(); return; }
-        if (e.target === backdrop || e.target.closest(".sheet-item")) closeSheet();
+        if (btn) {
+            e.preventDefault();
+            sheet.hidden ? openSheet(btn.dataset.more, btn) : closeSheet();
+            return;
+        }
+        const item = e.target.closest(".sheet-item");
+        if (item) {
+            // Defer closing so mobile browsers complete link navigation / logout handler first
+            setTimeout(closeSheet, item.hasAttribute("data-logout") ? 120 : 250);
+        }
     });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
-    window.addEventListener("resize", closeSheet);
+
+    // Only close on actual desktop <-> mobile breakpoint switch, not mobile address bar resize
+    let wasDesktop = window.innerWidth > 860;
+    window.addEventListener("resize", function () {
+        const isDesktop = window.innerWidth > 860;
+        if (isDesktop !== wasDesktop) {
+            wasDesktop = isDesktop;
+            closeSheet();
+        }
+    });
 
     document.body.insertBefore(top, document.body.firstChild);
     document.body.appendChild(backdrop);
