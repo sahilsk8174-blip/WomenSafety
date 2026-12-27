@@ -17,15 +17,16 @@
         contacts:  { icon: "bi-people",               text: "Contacts",  href: "pages/contacts.html" },
         emergency: { icon: "bi-exclamation-triangle", text: "Emergency", href: "pages/emergency/emergency-alert.html" },
         disguised: { icon: "bi-calculator",           text: "Disguised SOS", href: "pages/emergency/disguised-sos.html" },
+        about:     { icon: "bi-info-circle",          text: "About & Guide", href: "pages/about.html" },
         report:    { icon: "bi-flag",                 text: "Report",    href: "pages/reports/report-unsafe-area.html" },
         heatmap:   { icon: "bi-activity",             text: "Heatmap",   href: "pages/reports/safety-heatmap.html" },
         history:   { icon: "bi-clock-history",        text: "History",   href: "pages/history/trip-history.html" }
     };
 
     const topTabs = ["dashboard", "route", "trip", "contacts", "report", "heatmap", "history"];
-    const topMore = ["disguised", "logout"];
+    const topMore = ["disguised", "about", "logout"];
     const dockMain = ["dashboard", "route", "contacts"];
-    const dockMore = ["trip", "report", "heatmap", "history", "disguised", "logout"];
+    const dockMore = ["trip", "report", "heatmap", "history", "disguised", "about", "logout"];
 
     function link(id, cls) {
         if (id === "logout") {
