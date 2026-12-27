@@ -24,6 +24,9 @@
     let routeLines = [];
     let markers = [];
     let routes = [];
+    let selectedStart = null;
+    let selectedDest = null;
+    let selectedModeKey = "walk";
     let reportLayer = L.layerGroup().addTo(map);
     let pointsError = "";
 
@@ -162,6 +165,31 @@
         markers = [];
     }
 
+    function savePlannedRoute(index) {
+        const r = routes[index];
+        if (!r || !selectedDest) return;
+        SafeHer.write("safeher_planned_route", {
+            start: selectedStart,
+            dest: selectedDest,
+            mode: selectedModeKey,
+            distance: r.distance,
+            duration: r.duration,
+            latlngs: r.latlngs,
+            ts: Date.now()
+        });
+        const link = document.getElementById("startTripLink");
+        if (link) {
+            const q = new URLSearchParams({
+                dest: selectedDest.name,
+                min: String(Math.ceil(r.duration / 60 * 1.3)),
+                dlat: selectedDest.lat.toFixed(6),
+                dlng: selectedDest.lng.toFixed(6),
+                mode: selectedModeKey
+            });
+            link.href = "active-trip.html?" + q.toString();
+        }
+    }
+
     function highlight(index) {
         routes.forEach(function (r, i) {
             const selected = i === index;
@@ -172,6 +200,7 @@
         resultsBox.querySelectorAll(".route-card").forEach(function (card, i) {
             card.classList.toggle("selected", i === index);
         });
+        savePlannedRoute(index);
     }
 
     // ---------- Results ----------
@@ -287,7 +316,10 @@
             await loadPoints();
             const a = await geocode(start);
             const b = await geocode(destination);
-            currentMode = MODES[document.querySelector('input[name="travelMode"]:checked').value] || MODES.walk;
+            selectedStart = a;
+            selectedDest = b;
+            selectedModeKey = document.querySelector('input[name="travelMode"]:checked').value || "walk";
+            currentMode = MODES[selectedModeKey] || MODES.walk;
             const found = await fetchRoutes(a, b, currentMode.servers);
 
             routes = found.slice(0, 3).map(function (r) {

@@ -50,6 +50,9 @@
                             <input type="text" id="tripDest" class="form-control" maxlength="80"
                                    placeholder="Example: Home, College, Railway Station">
                             <div class="form-note text-danger" id="destError" hidden>Please enter your destination.</div>
+                            <div class="form-note" id="routeLoadedNote" hidden style="color:#5f4a9f">
+                                <i class="bi bi-signpost-split"></i> Route loaded from Safe Route — destination and path will appear on your map.
+                            </div>
                         </div>
 
                         <div class="form-field">
@@ -101,11 +104,24 @@
                 <div class="panel">
                     <div class="panel-heading">
                         <div>
-                            <h5><span class="live-dot"></span>Live location</h5>
+                            <h5><span class="live-dot"></span>Live navigation</h5>
                             <p id="gpsStatus">Waiting for GPS...</p>
+                        </div>
+                        <button type="button" class="ghost-btn btn-sm" id="recenterBtn" title="Fit route and location">
+                            <i class="bi bi-arrows-fullscreen"></i>
+                        </button>
+                    </div>
+                    <div id="navBanner" hidden style="background:#f3efff;border:1px solid #e2d6ff;border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:13px;line-height:1.45;color:#3a2d57">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+                            <strong id="navInstruction"><i class="bi bi-sign-turn-right-fill" style="color:#6d47d9"></i> Calculating route...</strong>
+                            <span id="navRemaining" style="font-size:12px;color:#6547bd;font-weight:800"></span>
                         </div>
                     </div>
                     <div id="tripMap" class="map-box trip-map"></div>
+                    <div id="navStepsWrap" hidden style="margin-top:12px">
+                        <div style="font-size:11px;font-weight:800;color:#67647a;margin-bottom:6px">UPCOMING DIRECTIONS</div>
+                        <ol id="navSteps" style="margin:0;padding-left:18px;max-height:170px;overflow-y:auto;font-size:12px;line-height:1.7;color:#4a465f"></ol>
+                    </div>
                 </div>
 
                 <div>
@@ -126,6 +142,7 @@
 
                         <div class="d-grid gap-2">
                             <button type="button" class="primary-btn" id="arrivedBtn"><i class="bi bi-check-circle"></i> I've arrived safely</button>
+                            <a class="secondary-btn" id="gmapsNavBtn" target="_blank" rel="noopener" hidden style="text-decoration:none;text-align:center"><i class="bi bi-compass"></i> Open turn-by-turn in Google Maps</a>
                             <button type="button" class="secondary-btn" id="shareBtn"><i class="bi bi-share"></i> Share live location</button>
                             <button type="button" class="secondary-btn" id="extendBtn"><i class="bi bi-plus-circle"></i> Add 10 minutes</button>
                             <a href="../emergency/emergency-alert.html" class="danger-btn"><i class="bi bi-exclamation-triangle"></i> Emergency</a>
